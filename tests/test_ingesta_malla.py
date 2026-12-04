@@ -1,7 +1,7 @@
 """
 Pruebas de la ingesta de mallas (src/herramientas/ingesta_malla.py): STL/STEP por componente + manifiesto -> cajas.
 
-Usan mallas sinteticas creadas en memoria (cajas, cilindro, una L), asi que no necesitan archivos de GM ni trimesh.
+Usan mallas sinteticas creadas en memoria (cajas, cilindro, una L), asi que no necesitan archivos de reales ni trimesh.
 Ejecutar desde la raiz del proyecto:  pytest tests/test_ingesta_malla.py -v
 """
 import json

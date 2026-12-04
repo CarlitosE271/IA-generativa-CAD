@@ -8,21 +8,21 @@ Por cada referencia:
   4. Se mide el ducto generado con la misma ficha y se compara: cumplimiento de parámetros, área de paso, aspecto,
      suavidad del área, y qué tan bien cae en los puertos (distancia y ángulo contra la normal).
 
-Lo que NO se compara: largo, radio de curvatura y R/D_h. Eso depende de los obstáculos y no conocemos el entorno de
+Lo que no se compara: largo, radio de curvatura y R/D_h. Eso depende de los obstáculos y no conocemos el entorno de
 ninguna referencia. Sin bloques el A* da una recta, y que sea más corta que la referencia no la hace mejor. Esas
 cifras se reportan pero marcadas como no comparables. Tampoco se evalúa el ruteo (A* + campo de costo): para eso
 hacen falta escenas con obstáculos (scripts/crear_escena_ejemplo.py).
 
 Perfil por estaciones (modo por defecto): si solo se usan las secciones de los dos puertos, un cuerpo más chico que
 los dos no se puede reproducir. Por eso el escenario toma ~10 secciones del cuerpo de la referencia (mediana por
-ventana) y el generador las une con PCHIP. Ojo con la circularidad: el perfil sale de la misma referencia con la
+ventana) y el generador las une con PCHIP. El perfil sale de la misma referencia con la
 que luego se compara. Lo que se prueba es que el generador reproduce un perfil dado, no que la IA lo invente.
 Con --solo-puertos vuelve el modo de dos secciones, para comparar.
 
 Limitaciones que conocemos:
   - Con tramos rectos en los puertos (por defecto) el ducto sale por la normal; con --sin-tramos el ángulo de salida
     solo se mide y puede ser grande. El tramo es 1.5 x D_h del puerto (mínimo 85 mm, tope 30 % de la distancia entre
-    puertos). Es una decisión de diseño nuestra, no un dato de GM. Los 85 mm cubren la ventana de 20-80 mm donde la
+    puertos). Es una decisión de diseño nuestra, no un dato de una pieza real. Los 85 mm cubren la ventana de 20-80 mm donde la
     ficha mide el puerto.
   - No se impone qué lado de la sección es el ancho: se usa el ancho/alto de la ficha.
   - Los puertos salen de una medición con vóxeles de 3 mm. Si la referencia tiene orejas o bridas en el extremo, la

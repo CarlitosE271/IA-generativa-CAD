@@ -8,7 +8,7 @@ Dos preguntas distintas, que no hay que mezclar:
      paso, relacion de aspecto)? Es aprobado / no aprobado / dudoso, nunca "casi".
   2. Parecido      ->  comparar(generada, referencia): se comporta como el ducto de referencia (largo, radios,
      seccion, cambio de area)? Son razones generada/referencia, no un puntaje: no existe una "nota" sin un criterio
-     de GM que diga cuanta diferencia es aceptable.
+     que diga cuanta diferencia es aceptable.
 
 Incertidumbre: la ficha mide con voxeles de ~3 mm. El radio de curvatura minimo depende del
 suavizado (la ficha da un rango) y puede variar ~20 %; las dimensiones de seccion ~3 mm. Por eso cumplimiento() marca

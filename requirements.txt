@@ -1,10 +1,10 @@
-# Dependencias DIRECTAS del proyecto GM (ductos A/C). Instalar:  pip install -r requirements.txt
-# Python: el de tu venv "general_motors" (anota aqui la version con:  python --version)
+# Instalar:  pip install -r requirements.txt
+# 
 #
-# Las versiones fijadas salen del freeze anterior de Carlos. Las que NO tienen version (cadquery, streamlit, tensorflow,
-# matplotlib, pytest) no estaban fijadas ahi: pon la tuya con
+# 
+# 
 #   pip list --format=freeze | findstr /i "cadquery streamlit tensorflow matplotlib pytest"
-# Para reproducir el entorno EXACTO usa requirements-lock.txt (generado con pip freeze).
+# Para reproducir el entorno  usa requirements-lock.txt (generado con pip freeze).
 
 # --- Agente (LLM local con Ollama + HITL) ---
 langchain==1.3.18

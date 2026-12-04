@@ -13,7 +13,7 @@ Piezas (todas numpy puro salvo el modelo, que se le pasa ya construido):
   obtener_campo         entrena una vez por escena y lo guarda (cache por hash de los bloques)
 
 Limites de esta red:
-  - Sin datos de GM no hay etiquetas reales. El maestro (costo_maestro) es una formula que escribimos, con
+  - No hay etiquetas reales. El maestro (costo_maestro) es una formula que escribimos, con
     pesos arbitrarios. Entrenar la red sobre ella demuestra que la tuberia funciona (features -> red -> campo
     -> A* -> ruta), no que el costo sea "correcto" fisicamente.
   - El valor de C_NN llega cuando las etiquetas sean otras: perdida de presion de un CFD, ruido medido, o
