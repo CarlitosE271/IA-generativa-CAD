@@ -1,6 +1,6 @@
 """
 Pruebas de src/costos/campo_costo.py (features, maestro sintetico, dataset, entrenamiento, campo por lotes).
-Numpy puro: el modelo es un doble de prueba, asi que NO hace falta TensorFlow.
+Numpy puro: el modelo es un doble de prueba, asi que no hace falta TensorFlow.
 Ejecutar desde la raiz del proyecto:  pytest tests -v
 """
 import inspect
@@ -36,7 +36,7 @@ def test_escena_separa_tipos_y_zonas_y_agrega_margen():
 def test_caracteristicas_tienen_el_orden_y_las_distancias_correctas():
     raw = cc.caracteristicas([[100, 0, 0], [500, 0, 0], [0, 0, 0]], ESCENA)
     assert raw.shape == (3, len(FEATURES)) == (3, 7)
-    # punto a 50 mm de la cara del motor: justo en el borde de su zona de seguridad (50 mm) -> NO esta "dentro"
+    # punto a 50 mm de la cara del motor: justo en el borde de su zona de seguridad (50 mm) -> no esta "dentro"
     assert raw[0, 3] == pytest.approx(50.0) and raw[0, 6] == 0.0
     # punto dentro de la bateria: distancia 0 y dentro de su zona (zona electrica = 2)
     assert raw[1, 4] == 0.0 and raw[1, 6] == 2.0
@@ -176,7 +176,7 @@ def test_hash_de_bloques_cambia_si_se_mueve_un_bloque_y_no_con_el_orden():
     assert cc.hash_de_bloques(movido) != h
 
 
-# ---- el gancho en el A* de Fer (se omite si todavia no tiene campo_costo) -------------------------
+# ---- el gancho en el A* (se omite si todavia no tiene campo_costo) -------------------------
 def _ruteo_con_gancho():
     try:
         import ruteo_astar as r

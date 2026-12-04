@@ -4,11 +4,11 @@ Ingesta de mallas del entorno: STL/STEP por componente + manifiesto -> bloques (
 Es la parte "Ingesta 3D" del plan. Son funciones puras (solo numpy; CadQuery se importa solo si hay un STEP),
 asi que se pueden probar sin LangChain, sin trimesh y sin Streamlit.
 
-CARPETA DE UNA ESCENA (data/escenas/<nombre>/):
-    escena.json     <- manifiesto (lo escribe Maikol o quien arme la geometria)
+Carpeta de una escena (data/escenas/<nombre>/):
+    escena.json     <- manifiesto (lo escribe quien arme la geometria)
     motor.stl ...   <- un archivo por componente (.stl o .step/.stp)
 
-MANIFIESTO (escena.json):
+manifiesto (escena.json):
     {
       "version": 1,
       "nombre": "escena_1",
@@ -16,26 +16,26 @@ MANIFIESTO (escena.json):
       "componentes": [
         {"id": "motor", "nombre": "Motor", "archivo": "motor.stl", "tipo": "termico", "valor": 100}
       ],
-      "puertos": {                            # opcional: extremos del ducto (en las MISMAS coordenadas de las mallas)
+      "puertos": {                            # opcional: extremos del ducto (en las mismas coordenadas de las mallas)
         "inicio": {"punto": [x, y, z], "ancho_mm": 40, "alto_mm": 25},
         "fin":    {"punto": [x, y, z], "ancho_mm": 40, "alto_mm": 25}
       }
     }
     tipo: termico | electrico | neutro.  valor: distancia de seguridad en mm (igual que en entorno.json; neutro = 0).
 
-COMO SE USA LA MALLA (decision del proyecto: "mallas -> cajas por voxelizacion"):
+Como se usa la malla (decision del proyecto: "mallas -> cajas por voxelizacion"):
     1. Cada malla se voxeliza: se marcan los voxeles que tocan la superficie y se rellena el interior.
-    2. Los voxeles se funden en cajas (una caja es un bloque del entorno.json de Fer, con el tipo y valor del componente).
+    2. Los voxeles se funden en cajas (una caja es un bloque del entorno.json, con el tipo y valor del componente).
     3. Cada caja se recorta a la caja envolvente de su malla.
 
-LIMITES (hay que decirlos con honestidad):
-    - Es una aproximacion CONSERVADORA: las cajas cubren la pieza y sobran hasta ~1 voxel (paso_mm) por lado.
+Limites:
+    - Es una aproximacion conservadora: las cajas cubren la pieza y sobran hasta ~1 voxel (paso_mm) por lado.
       El informe da la sobreestimacion (volumen de cajas / volumen de malla) para cuantificarlo.
     - Una pieza mas delgada que el paso no desaparece: ocupa al menos un voxel.
     - Una malla ABIERTA (con huecos) no se puede rellenar: se usa su caja envolvente y se avisa.
     - Un STL no trae unidades: hay que declararlas en el manifiesto; si no, se asumen mm (y se avisa si la escena
       se ve absurda: < 50 mm o > 50 m).
-    - El A* de Fer recorre todas las cajas en cada celda: por eso se limita el total de cajas (max_cajas).
+    - El A* recorre todas las cajas en cada celda: por eso se limita el total de cajas (max_cajas).
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ TIPOS_VALIDOS = ("termico", "electrico", "neutro")
 EXTENSIONES_STL = (".stl",)
 EXTENSIONES_STEP = (".step", ".stp")
 
-MAX_VOXELES = 6_000_000  # tope de la rejilla de UN componente (memoria y tiempo del relleno)
+MAX_VOXELES = 6_000_000  # tope de la rejilla de un componente (memoria y tiempo del relleno)
 EXTENSION_MIN_MM = 50.0  # una escena mas chica que esto probablemente esta en metros o pulgadas
 EXTENSION_MAX_MM = 50_000.0  # una escena mas grande que esto (50 m) probablemente esta en micras o mm mal escalados
 
@@ -152,7 +152,7 @@ def malla_cilindro(centro, radio: float, alto: float, lados: int = 32) -> np.nda
 # Propiedades de una malla
 # ----------------------------------------------------------------------------------------------------
 def info_malla(tri: np.ndarray) -> dict:
-    """bbox, numero de triangulos, volumen (si se puede) y si la malla esta CERRADA (sin aristas de borde)."""
+    """bbox, numero de triangulos, volumen (si se puede) y si la malla esta cerrada (sin aristas de borde)."""
     puntos = tri.reshape(-1, 3)
     lo, hi = puntos.min(axis=0), puntos.max(axis=0)
     escala = float(np.max(hi - lo)) or 1.0
@@ -183,7 +183,7 @@ def voxelizar_superficie(tri: np.ndarray, paso: float, origen: np.ndarray, dims:
     """Rejilla booleana (dims) con True en los voxeles que tocan la superficie.
     Se muestrea cada triangulo con puntos separados <= paso/2 (incluye vertices y aristas).
     El muestreo es anisotropico: cada triangulo se rota para que 'a' sea el vertice comun de sus dos aristas
-    CORTAS, asi un triangulo largo y delgado (tipico de las tapas de un cilindro) no desperdicia miles de puntos."""
+    cortas, asi un triangulo largo y delgado (tipico de las tapas de un cilindro) no desperdicia miles de puntos."""
     rejilla = np.zeros(tuple(int(d) for d in dims), dtype=bool)
     l_ab = np.linalg.norm(tri[:, 1] - tri[:, 0], axis=1)
     l_bc = np.linalg.norm(tri[:, 2] - tri[:, 1], axis=1)
@@ -216,7 +216,7 @@ def voxelizar_superficie(tri: np.ndarray, paso: float, origen: np.ndarray, dims:
 
 
 def rellenar_interior(superficie: np.ndarray) -> np.ndarray:
-    """Voxeles ocupados = superficie + todo lo que NO se alcanza desde afuera (inundacion con 6 vecinos).
+    """Voxeles ocupados = superficie + todo lo que no se alcanza desde afuera (inundacion con 6 vecinos).
     Si la superficie tiene huecos, el 'exterior' se cuela y no se rellena nada (se detecta aparte)."""
     libre = np.pad(~superficie, 1, constant_values=True)
     exterior = np.zeros_like(libre)
@@ -398,10 +398,10 @@ def _distancia_punto_caja(p, c) -> float:
 
 
 def escena_a_bloques(carpeta, paso_mm: float | None = None, max_cajas: int = 150) -> tuple[list[dict], dict]:
-    """Carpeta de escena -> (bloques en formato entorno.json de Fer, informe).
+    """Carpeta de escena -> (bloques en formato entorno.json, informe).
 
     paso_mm: tamano del voxel. None = automatico (extension de la escena / 80, como la celda del A*, minimo 2 mm).
-    max_cajas: tope del TOTAL de cajas; si se pasa, el paso crece (x1.25) hasta que quepa.
+    max_cajas: tope del total de cajas; si se pasa, el paso crece (x1.25) hasta que quepa.
     """
     carpeta = Path(carpeta)
     man = cargar_manifiesto(carpeta)

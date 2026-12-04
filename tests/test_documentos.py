@@ -1,5 +1,5 @@
 """
-Pruebas de src/herramientas/documentos.py. NO usan el LLM ni Ollama: por eso se separaron
+Pruebas de src/herramientas/documentos.py. No usan el LLM ni Ollama: por eso se separaron
 las herramientas en un modulo aparte (funciones puras).
 
 Ejecutar desde la raiz del proyecto:  pytest tests -v
@@ -36,7 +36,7 @@ def _preparar(tmp_path, monkeypatch):
     return pdf, md
 
 
-# ---- seguridad: el LLM solo puede pedir NOMBRES de archivo ----------------
+# ---- seguridad: el LLM solo puede pedir nombres de archivo ----------------
 def test_rechaza_rutas_y_escapes(tmp_path, monkeypatch):
     pdf, _ = _preparar(tmp_path, monkeypatch)
     (pdf / "norma.pdf").write_bytes(b"%PDF-1.4")

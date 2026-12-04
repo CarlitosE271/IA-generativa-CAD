@@ -78,7 +78,7 @@ def _resumen_de_shape(shape) -> dict:
 
 
 def convertir_step_a_malla(nombre_step: str) -> dict:
-    """Convierte UN STEP de data/geometria/step a una malla .stl en data/geometria/malla.
+    """Convierte un STEP de data/geometria/step a una malla .stl en data/geometria/malla.
     Devuelve un resumen (bounding box, unidades, piezas, triangulos), no la geometria cruda."""
     import cadquery as cq  # import perezoso: es pesada y solo se usa aqui
 

@@ -66,7 +66,7 @@ def test_el_protocolo_completo_sin_cadquery_separa_lo_comparable_de_lo_que_depen
 
     assert set(res["comparable"]) == set(ev.COMPARABLES)
     assert set(res["no_comparable_sin_entorno"]) == set(ev.DEPENDEN_DEL_ENTORNO)
-    assert "longitud_mm" not in res["comparable"]            # el largo de la recta NO se compara con el de la referencia
+    assert "longitud_mm" not in res["comparable"]            # el largo de la recta no se compara con el de la referencia
     assert res["cumplimiento"]["area_minima"]["cumple"] is True and len(res["puertos"]) == 2
     # los puertos de la referencia tienen areas ~5000 y ~3000 mm2: la generada debe reproducirlos
     assert res["comparable"]["area_puerto_1_mm2"]["razon"] == pytest.approx(1.0, rel=0.25)
@@ -266,7 +266,7 @@ def test_con_la_curva_de_la_referencia_el_largo_y_el_radio_si_se_parecen(ficha_r
     assert all(p["distancia_mm"] < 25.0 and p["angulo_normal_grados"] < 12.0 for p in res["puertos"])
 
 
-# --- puertos OBLICUOS: la linea central medida no sale por la normal del puerto ------------------------------------------
+# --- puertos oblicuos: la linea central medida no sale por la normal del puerto ------------------------------------------
 def _ficha_oblicua(largo_mm=900.0, pendiente=0.84, n=181):
     """Ficha minima a mano: la linea central sale del puerto ~40 grados fuera de la normal y llega recta al otro puerto
     (y(x) = a x (1 - x/L)^2). Los dos puertos tienen su normal sobre el eje x."""
@@ -301,7 +301,7 @@ def test_el_empalme_es_tangente_al_tramo_recto_y_al_cuerpo_y_no_hace_quiebres():
     assert np.allclose(c[0], recto[0]) and np.allclose(c[-1], cuerpo[-1])
     assert np.allclose(t[0], [1, 0, 0], atol=1e-6)           # sale por la direccion del tramo recto
     assert d.radios_de_curvatura(c).min() > 45.0
-    corto = ev._remuestrear(ev._empalmar(recto, cuerpo, 30.0, 5.0), 5.0)           # uno corto SI queda cerrado: por eso hay que buscar el largo
+    corto = ev._remuestrear(ev._empalmar(recto, cuerpo, 30.0, 5.0), 5.0)           # uno corto si queda cerrado: por eso hay que buscar el largo
     assert d.radios_de_curvatura(corto).min() < 20.0
 
 

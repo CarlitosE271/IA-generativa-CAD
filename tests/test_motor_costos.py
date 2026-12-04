@@ -1,8 +1,8 @@
 """
-Pruebas de src/costos/motor_costos.py. NO usan TensorFlow real: este entorno de trabajo no
+Pruebas de src/costos/motor_costos.py. No usan TensorFlow real: este entorno de trabajo no
 tuvo acceso a PyPI para instalarlo, asi que se simula con un modulo 'tensorflow' falso que
 respeta la API documentada de Keras (Sequential, Input, Dense, compile). predecir_costo() se
-prueba aparte con un modelo falso simplemente CALLABLE, porque su logica (armar el vector en
+prueba aparte con un modelo falso simplemente callable, porque su logica (armar el vector en
 el orden correcto, darle la forma (1,7), sacar el escalar) no depende de que el modelo sea de
 Keras de verdad.
 
@@ -96,7 +96,7 @@ def test_vector_de_entrada_convierte_a_float():
 
 # ---- predecir_costo(): con un modelo falso simplemente callable ----------------------------------
 class _ModeloPrediceFalso:
-    """Simula un modelo Keras YA CONSTRUIDO: solo necesita ser llamable como modelo(entrada)."""
+    """Simula un modelo Keras ya construido: solo necesita ser llamable como modelo(entrada)."""
 
     def __init__(self, valor):
         self.valor = valor

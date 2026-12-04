@@ -29,9 +29,8 @@ def asegurar_carpetas() -> None:
     ruta_cad.mkdir(parents=True, exist_ok=True)
 
 
-# --------------------------------------------------------------------------
-# Ruta: limpieza, suavizado y remuestreo
-# --------------------------------------------------------------------------
+# Limpieza, suavizado y remuestreo
+
 def _como_puntos(ruta) -> np.ndarray:
     """Convierte la ruta a un arreglo (n, 3) y quita puntos consecutivos repetidos."""
     puntos = np.asarray(ruta, dtype=float)
@@ -60,7 +59,7 @@ def _chaikin(puntos: np.ndarray, iteraciones: int) -> np.ndarray:
 
 
 def _remuestrear(puntos: np.ndarray, paso_mm: float) -> np.ndarray:
-    """Puntos a separacion (casi) uniforme medida a lo largo de la curva."""
+    """Puntos a separacion casi uniforme medida a lo largo de la curva."""
     tramos = np.linalg.norm(np.diff(puntos, axis=0), axis=1)
     acumulado = np.concatenate(([0.0], np.cumsum(tramos)))
     largo = acumulado[-1]
@@ -71,7 +70,7 @@ def _remuestrear(puntos: np.ndarray, paso_mm: float) -> np.ndarray:
 
 def suavizar_ruta(ruta, iteraciones: int = 3, paso_mm: float = 5.0) -> np.ndarray:
     """Ruta del A* (esquinas del grid) -> curva suave remuestreada cada ~paso_mm.
-    Los extremos (inicio y fin) se conservan exactos."""
+    Los extremos inicio y fin se conservan exactos."""
     puntos = _como_puntos(ruta)
     if len(puntos) > 2:
         puntos = _chaikin(puntos, iteraciones)
@@ -82,9 +81,8 @@ def longitud_mm(puntos: np.ndarray) -> float:
     return float(np.linalg.norm(np.diff(puntos, axis=0), axis=1).sum())
 
 
-# --------------------------------------------------------------------------
 # Validacion contra los parametros aprobados
-# --------------------------------------------------------------------------
+
 def radios_de_curvatura(puntos: np.ndarray) -> np.ndarray:
     """Radio de curvatura (mm) en cada punto interior, con el circulo que pasa por tres puntos
     consecutivos: R = a*b*c / (2*|(p1-p0) x (p2-p1)|). Un tramo recto da infinito."""
@@ -124,9 +122,8 @@ def validar_seccion(ancho_mm: float, alto_mm: float, parametros: dict, espesor_m
     """Area y relacion de aspecto de la seccion contra los parametros aprobados.
     Si falta un parametro, ese chequeo se marca 'no_verificado' en lugar de aprobarse en silencio.
 
-    ancho/alto son medidas EXTERIORES. Con espesor_mm, las comprobaciones (area, aspecto, D_h) se hacen sobre la seccion
-    INTERIOR (ancho - 2e, alto - 2e), que es por donde pasa el aire; sin espesor_mm se usan las exteriores (como antes).
-    Con espesor 2 mm en un ducto de 40 x 25, el area exterior es 1000 mm2 y la de paso 756 mm2: no es un detalle."""
+    ancho/alto son medidas exteriores. Con espesor_mm, las comprobaciones se hacen sobre la seccion
+    interior, se espera que por ahí pase el aire."""
     if espesor_mm is not None:
         ancho_mm, alto_mm = ancho_mm - 2.0 * espesor_mm, alto_mm - 2.0 * espesor_mm
         if min(ancho_mm, alto_mm) <= 0:
@@ -149,9 +146,8 @@ def validar_seccion(ancho_mm: float, alto_mm: float, parametros: dict, espesor_m
     return resultado
 
 
-# --------------------------------------------------------------------------
 # Transicion de seccion a lo largo de la ruta
-# --------------------------------------------------------------------------
+
 LEYES_TRANSICION = ("suave", "lineal")
 
 
@@ -273,7 +269,7 @@ def perfil_de_seccion(puntos: np.ndarray, ancho_mm=None, alto_mm=None, ancho_fin
         u = s / s[-1] if s[-1] > 0 else np.zeros_like(s)
     if secciones is not None:
         if any(v is not None for v in (ancho_mm, alto_mm, ancho_fin_mm, alto_fin_mm)):
-            raise ValueError("Da las secciones POR ESTACIONES (secciones=...) o ancho/alto (+ fin), no las dos cosas.")
+            raise ValueError("Da las secciones por estaciones (secciones=...) o ancho/alto (+ fin), no las dos cosas.")
         pos, ancho, alto = validar_secciones_control(secciones)
         if ley == "lineal":
             return np.interp(u, pos, ancho), np.interp(u, pos, alto)
@@ -291,7 +287,7 @@ def cambio_max_relativo_por(valores: np.ndarray, s: np.ndarray, distancia_mm: fl
         return 0.0
     destino = np.interp(s + distancia_mm, s, valores)
     sirve = s + distancia_mm <= s[-1] + 1e-9
-    if not sirve.any():  # ducto mas corto que la ventana: se compara extremo contra extremo
+    if not sirve.any():  # ducto mas corto que la ventana. Se compara extremo contra extremo
         return float(abs(valores[-1] - valores[0]) / max(valores[0], 1e-12))
     return float(np.max(np.abs(destino[sirve] - valores[sirve]) / np.maximum(valores[sirve], 1e-12)))
 
@@ -299,8 +295,8 @@ def cambio_max_relativo_por(valores: np.ndarray, s: np.ndarray, distancia_mm: fl
 def validar_transicion(puntos: np.ndarray, ancho_mm, alto_mm, ancho_fin_mm, alto_fin_mm,
                        ley: str, parametros: dict, espesor_mm: float | None = None, secciones=None,
                        rectos_mm=None) -> dict:
-    """Area, relacion de aspecto y cambio de area a lo largo del ducto, con las medidas NOMINALES que se piden.
-    Con espesor_mm se usa la seccion interior (la de paso del aire), igual que validar_seccion.
+    """Area, relacion de aspecto y cambio de area a lo largo del ducto, con las medidas nominales que se piden.
+    Con espesor_mm se usa la seccion interior, igual que validar_seccion.
     Con secciones=[(pos, ancho, alto), ...] el perfil es por estaciones (ancho/alto/fin deben ser None).
     Lo que falte en parametros se marca 'no_verificado'."""
     anchos, altos = perfil_de_seccion(puntos, ancho_mm, alto_mm, ancho_fin_mm, alto_fin_mm, ley, secciones, rectos_mm)
@@ -337,9 +333,7 @@ def validar_transicion(puntos: np.ndarray, ancho_mm, alto_mm, ancho_fin_mm, alto
     return r
 
 
-# --------------------------------------------------------------------------
 # Marcos de transporte paralelo y rectangulos por estacion
-# --------------------------------------------------------------------------
 def _unitario(v: np.ndarray) -> np.ndarray:
     n = np.linalg.norm(v)
     if n < _EPS:
@@ -365,7 +359,7 @@ def marcos_transporte_paralelo(puntos: np.ndarray, arriba=(0.0, 0.0, 1.0)):
 
     arriba = np.asarray(arriba, dtype=float)
     n0 = arriba - np.dot(arriba, t[0]) * t[0]
-    if np.linalg.norm(n0) < 1e-6:  # el ducto arranca vertical: se elige otra referencia
+    if np.linalg.norm(n0) < 1e-6:  # el ducto arranca vertical
         alterno = np.array([1.0, 0.0, 0.0])
         n0 = alterno - np.dot(alterno, t[0]) * t[0]
     n[0] = _unitario(n0)
@@ -390,15 +384,15 @@ def estaciones_rectangulares(puntos, t, n, b, ancho_mm, alto_mm, extension_mm: f
     """Lista de rectangulos (cada uno con 4 esquinas 3D) perpendiculares a la ruta.
     `ancho` va en la direccion de la binormal y `alto` en la de la normal (que arranca vertical).
     Todas las estaciones usan el mismo orden de esquinas, lo que evita que el loft se tuerza.
-    extension_mm > 0 agrega una estacion extra de cada lado, prolongando la ruta en linea recta: se usa
-    para que el solido interior sobresalga y el corte deje los extremos del ducto abiertos."""
+    extension_mm > 0 agrega una estacion extra de cada lado, prolongando la ruta en linea recta con el onjetivo de
+    que el solido interior sobresalga y el corte deje los extremos del ducto abiertos."""
     centros, tt, nn, bb = list(puntos), list(t), list(n), list(b)
     if extension_mm > 0:
         centros = [puntos[0] - t[0] * extension_mm] + centros + [puntos[-1] + t[-1] * extension_mm]
         tt, nn, bb = [t[0]] + tt + [t[-1]], [n[0]] + nn + [n[-1]], [b[0]] + bb + [b[-1]]
 
-    # ancho/alto pueden ser un numero (seccion constante) o un arreglo con un valor por punto de 'puntos'
-    # (transicion de seccion); las estaciones de extension repiten el valor del extremo.
+    # ancho/alto pueden ser un numero o un arreglo con un valor por punto de 'puntos'
+    # las estaciones de extension repiten el valor del extremo.
     anchos = np.broadcast_to(np.asarray(ancho_mm, dtype=float), (len(puntos),)).copy()
     altos = np.broadcast_to(np.asarray(alto_mm, dtype=float), (len(puntos),)).copy()
     if extension_mm > 0:
@@ -420,17 +414,15 @@ def estaciones_rectangulares(puntos, t, n, b, ancho_mm, alto_mm, extension_mm: f
 
 
 def _submuestrear(puntos: np.ndarray, max_estaciones: int) -> np.ndarray:
-    """Un loft con cientos de perfiles es lento y ondulado: se conservan a lo mas `max_estaciones`,
-    siempre incluyendo el primero y el ultimo punto."""
+    """Un loft con cientos de perfiles es lento y ondulado"""
     if len(puntos) <= max_estaciones:
         return puntos
     indices = np.unique(np.linspace(0, len(puntos) - 1, max_estaciones).round().astype(int))
     return puntos[indices]
 
 
-# --------------------------------------------------------------------------
-# CadQuery: loft exterior - loft interior, y exportacion
-# --------------------------------------------------------------------------
+# CadQuery para crear loft exterior - loft interior, y exportacion
+
 def _nombre_valido(nombre: str) -> str:
     """El nombre de archivo de salida: solo letras, numeros, guion y guion bajo."""
     if not nombre or not re.fullmatch(r"[A-Za-z0-9_-]{1,60}", nombre):
@@ -441,12 +433,12 @@ def _nombre_valido(nombre: str) -> str:
 def construir_ducto(puntos, ancho_mm, alto_mm, espesor_mm, max_estaciones: int = 40,
                     ancho_fin_mm=None, alto_fin_mm=None, ley_transicion: str = "suave", secciones=None,
                     rectos_mm=None):
-    """Devuelve el solido CadQuery del ducto hueco (extremos abiertos).
-    ancho/alto = seccion del puerto inicial; ancho_fin_mm/alto_fin_mm (opcionales, juntos) = seccion del puerto
+    """Devuelve el solido CadQuery del ducto hueco.
+    ancho/alto = seccion del puerto inicial; ancho_fin_mm/alto_fin_mm = seccion del puerto
     final: la seccion cambia a lo largo de la ruta segun ley_transicion ('suave' o 'lineal').
-    secciones=[(pos, ancho, alto), ...] (con ancho/alto/fin = None): perfil por estaciones (ver docstring del modulo).
+    secciones=[(pos, ancho, alto), ...] (con ancho/alto/fin = None): perfil por estaciones.
     rectos_mm=(l0, l1): tramos rectos de los puertos donde la seccion no cambia."""
-    import cadquery as cq  # import perezoso: es pesada y solo se usa aqui
+    import cadquery as cq  
 
     puntos = _submuestrear(np.asarray(puntos, dtype=float), max_estaciones)
     anchos, altos = perfil_de_seccion(puntos, ancho_mm, alto_mm, ancho_fin_mm, alto_fin_mm, ley_transicion, secciones,
@@ -479,10 +471,11 @@ def construir_ducto(puntos, ancho_mm, alto_mm, espesor_mm, max_estaciones: int =
 def malla_numpy(puntos, ancho_mm, alto_mm, espesor_mm, max_estaciones: int = 40,
                 ancho_fin_mm=None, alto_fin_mm=None, ley_transicion: str = "suave", secciones=None,
                 rectos_mm=None) -> np.ndarray:
-    """Malla de triangulos (n, 3, 3) CERRADA del mismo ducto hueco, hecha solo con numpy y con las MISMAS estaciones que
-    usa construir_ducto (marcos, perfil de seccion, espesor). No sustituye al CAD (no es STEP); sirve para
-    (1) medir con la ficha tecnica un ducto sin necesitar CadQuery y (2) comprobar de forma independiente que
-    las estaciones estan bien: si la malla sale torcida o con la seccion equivocada, el loft de CadQuery tambien."""
+    """Malla de triangulos (n, 3, 3) cerrada del mismo ducto hueco, hecha solo con numpy y con las misma estaciones que
+    usa construir_ducto (marcos, perfil de seccion, espesor). No sustituye al CAD, sirve para:
+    (1) Medir con la ficha tecnica un ducto sin necesitar CadQuery  
+    (2) Comprobar de forma independiente que las estaciones estan bien 
+        si la malla sale torcida o con la seccion equivocada, el loft de CadQuery tambien."""
     puntos = _submuestrear(np.asarray(puntos, dtype=float), max_estaciones)
     anchos, altos = perfil_de_seccion(puntos, ancho_mm, alto_mm, ancho_fin_mm, alto_fin_mm, ley_transicion, secciones,
                                       rectos_mm)
@@ -504,7 +497,8 @@ def malla_numpy(puntos, ancho_mm, alto_mm, espesor_mm, max_estaciones: int = 40,
                     normal = np.cross(tr[1] - tr[0], tr[2] - tr[0])
                     radial = tr.mean(axis=0) - puntos[i]
                     radial -= np.dot(radial, t[i]) * t[i]               # solo la parte perpendicular al eje
-                    # exterior: normal hacia afuera del eje; interior: hacia el eje (el material queda entre las dos)
+                    # exterior o sea normal hacia afuera del eje 
+                    # interior: hacia el eje 
                     if (np.dot(normal, radial) < 0) == hacia_afuera:
                         tr = tr[[0, 2, 1]]
                     tri.append(tr)
@@ -533,9 +527,7 @@ def exportar(shape, nombre: str) -> dict:
     return archivos
 
 
-# --------------------------------------------------------------------------
 # Punto de entrada: ruta del A* -> ducto + reporte
-# --------------------------------------------------------------------------
 def generar_ducto(
     ruta,
     ancho_mm: float,
@@ -566,10 +558,10 @@ def generar_ducto(
     rectos_mm:    (l0, l1) mm de tramo recto en cada puerto; la seccion no cambia ahi (ver docstring del modulo).
 
     ruta:         lista de [x, y, z]. Si el A* devuelve indices de celda, pasa mm_por_celda para escalar.
-    parametros:   dict como PARAMETROS de agente.py (r_min_mm, area_min_mm2, area_max_mm2, aspect_ratio_max).
+    parametros:   dict como parametros de agente.py (r_min_mm, area_min_mm2, area_max_mm2, aspect_ratio_max).
                   Lo que falte se reporta como 'no_verificado'.
     curva:        (n, 3) opcional. Si se da (por ejemplo desde cad.curva_ruta.construir_curva, con arcos de
-                  radio exacto) se usa TAL CUAL como linea central y no se suaviza la ruta con Chaikin.
+                  radio exacto) se usa tal cual como linea central y no se suaviza la ruta con Chaikin.
     Siempre genera el ducto, aun si no cumple r_min: decide el humano, y el reporte dice por que."""
     parametros = parametros or {}
     nombre = _nombre_valido(nombre)

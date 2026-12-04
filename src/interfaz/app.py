@@ -34,14 +34,14 @@ geometria.asegurar_carpetas()
 
 
 # ----
-# ESTADO DE LA SESION 
+# estado de la sesion 
 # ----
 def _iniciar_estado() -> None:
     import uuid
 
     if "thread_id" not in st.session_state:
         # Un thread_id por pestana de navegador -> cada quien tiene su propia memoria de
-        # conversacion en el CHECKPOINTER compartido (PARAMETROS, en cambio, NO se separa asi).
+        # conversacion en el checkpointer compartido (PARAMETROS, en cambio, no se separa asi).
         st.session_state.thread_id = str(uuid.uuid4())
     if "historial" not in st.session_state:
         # Lo que se muestra en pantalla: [{"role": "user"/"assistant", "content": str, "fuentes": [...]}]
@@ -77,10 +77,10 @@ def _avanzar(resultado) -> None:
     respuesta = agente._limpiar_respuesta(mensajes[-1].content)
     nuevos = mensajes[st.session_state.mensajes_vistos:]
     fuentes = agente._fuentes_de_busquedas(nuevos)
-    archivos = agente.informe_ducto.archivos_de_mensajes(nuevos)  # PNG de la ruta y STEP/STL del ducto de ESTE turno
+    archivos = agente.informe_ducto.archivos_de_mensajes(nuevos)  # PNG de la ruta y STEP/STL del ducto de este turno
     traza = agente.informe_ducto.traza_herramientas(nuevos)  # que herramientas llamo el agente y que devolvieron
     if agente.informe_ducto.respuesta_inutil(respuesta):
-        # El modelo local a veces responde "Lo siento, no puedo continuar" aunque la herramienta SI funciono:
+        # El modelo local a veces responde "Lo siento, no puedo continuar" aunque la herramienta si funciono:
         # se muestra el resultado de la herramienta (es texto ya redactado y verificable), no la disculpa.
         resultado_herramienta = agente.informe_ducto.ultimo_resultado(nuevos)
         if resultado_herramienta:
@@ -189,7 +189,7 @@ def _mostrar_formulario_decision(contenido: dict) -> None:
 # ----
 def _guardar_subida(archivo, carpeta: Path) -> str:
     """Guarda un archivo subido por Streamlit dentro de `carpeta`.
-    Solo se usa el NOMBRE del archivo (sin ninguna ruta que el navegador pudiera mandar),
+    Solo se usa el nombre del archivo (sin ninguna ruta que el navegador pudiera mandar),
     igual de estricto que _nombre_seguro en documentos.py/geometria.py."""
     nombre = Path(archivo.name).name
     (carpeta / nombre).write_bytes(archivo.getvalue())

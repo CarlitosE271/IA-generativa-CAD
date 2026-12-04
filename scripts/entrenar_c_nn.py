@@ -1,5 +1,5 @@
 """
-Entrena C_NN (Keras REAL) sobre el entorno de bloques y compara rutas del A* con y sin el campo de costo.
+Entrena C_NN (Keras real) sobre el entorno de bloques y compara rutas del A* con y sin el campo de costo.
 
 Uso, desde la raiz del proyecto:
   python scripts/entrenar_c_nn.py              

@@ -2,7 +2,7 @@
 Pruebas de src/cad/ducto.py.
 
 La parte numerica (suavizado, radios de curvatura, marcos de transporte paralelo, rectangulos por
-estacion, validaciones) se prueba con numpy REAL. CadQuery no se pudo instalar en este entorno de
+estacion, validaciones) se prueba con numpy real. CadQuery no se pudo instalar en este entorno de
 trabajo, asi que construir_ducto()/exportar() se prueban con un modulo 'cadquery' falso que respeta la
 API documentada (Vector, Wire.makePolygon, Solid.makeLoft, Shape.cut, Volume, isValid, exporters.export).
 
@@ -383,7 +383,7 @@ def test_generar_ducto_con_transicion_agrega_seccion_fin_y_transicion_y_sin_ella
     con = d.generar_ducto(ruta, 60.0, 40.0, 2.0, nombre="variable", exportar_archivos=False,
                           ancho_fin_mm=100.0, alto_fin_mm=50.0, ley_transicion="lineal",
                           parametros={"area_min_mm2": 2000, "area_max_mm2": 5100, "aspect_ratio_max": 3})
-    # el area que se valida es la INTERIOR (por donde pasa el aire): (60-4)x(40-4) y (100-4)x(50-4)
+    # el area que se valida es la interior (por donde pasa el aire): (60-4)x(40-4) y (100-4)x(50-4)
     assert con["seccion"]["area_mm2"] == 2016.0 and con["seccion_fin"]["area_mm2"] == 4416.0
     assert con["seccion"]["medida"] == "interior" and con["transicion"]["medida"] == "interior"
     assert con["transicion"]["ley"] == "lineal" and con["transicion"]["area_ok"] is True
@@ -397,7 +397,7 @@ def test_generar_ducto_con_transicion_agrega_seccion_fin_y_transicion_y_sin_ella
 def test_el_area_de_paso_es_la_interior_una_seccion_puede_cumplir_por_fuera_y_fallar_por_dentro():
     params = {"area_min_mm2": 2300, "area_max_mm2": 5000}
     por_fuera = d.validar_seccion(60.0, 40.0, params)                    # 2400 mm2 exteriores: "cumple"
-    por_dentro = d.validar_seccion(60.0, 40.0, params, espesor_mm=2.0)   # 56 x 36 = 2016 mm2 de paso: NO cumple
+    por_dentro = d.validar_seccion(60.0, 40.0, params, espesor_mm=2.0)   # 56 x 36 = 2016 mm2 de paso: no cumple
     assert por_fuera["area_ok"] is True and por_fuera["medida"] == "exterior"
     assert por_dentro["area_ok"] is False and por_dentro["area_mm2"] == 2016.0 and por_dentro["medida"] == "interior"
     with pytest.raises(ValueError):
@@ -475,7 +475,7 @@ def test_con_dos_secciones_pchip_es_una_recta_igual_que_la_ley_lineal():
     a, h = d.perfil_de_seccion(pts, None, None, None, None, "suave", dos)
     al, hl = d.perfil_de_seccion(pts, 60.0, 40.0, 120.0, 50.0, "lineal")
     assert np.allclose(a, al) and np.allclose(h, hl)
-    # la rampa suave 3u^2-2u^3 NO es lo mismo que PCHIP con 2 nodos: solo existe en el modo clasico
+    # la rampa suave 3u^2-2u^3 no es lo mismo que PCHIP con 2 nodos: solo existe en el modo clasico
     a_s, _ = d.perfil_de_seccion(pts, 60.0, 40.0, 120.0, 50.0, "suave")
     assert not np.allclose(a_s, al)
 

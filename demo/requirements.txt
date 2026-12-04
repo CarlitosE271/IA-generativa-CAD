@@ -1,0 +1,6 @@
+# Dependencies of the lightweight demo (demo/app.py). The core pipeline only needs numpy.
+streamlit
+numpy
+plotly
+# Optional: with CadQuery installed the demo also offers STEP + the real CAD loft; without it, a preview STL.
+# cadquery

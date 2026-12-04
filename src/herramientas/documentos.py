@@ -78,10 +78,10 @@ def _nombre_seguro(nombre: str, carpeta: Path, extension: str) -> Path:
 
 
 def _bloques_en_orden_de_lectura(pagina) -> list[str]:
-    """Ordena los bloques de texto (parrafos) de UNA pagina de PyMuPDF en orden de lectura.
+    """Ordena los bloques de texto (parrafos) de una pagina de PyMuPDF en orden de lectura.
 
     pagina.get_text("blocks") regresa tuplas (x0, y0, x1, y1, texto, num_bloque, tipo); tipo 0
-    es texto (se descartan las imagenes, tipo 1). El problema es que NO vienen en orden de
+    es texto (se descartan las imagenes, tipo 1). El problema es que no vienen en orden de
     lectura, vienen en el orden interno del PDF: en un documento a dos columnas eso puede
     saltar de una columna a la otra en cualquier momento (justo el bug que veiamos con
     MarkItDown).
@@ -93,7 +93,7 @@ def _bloques_en_orden_de_lectura(pagina) -> list[str]:
     todo lo ancho) se ubican antes o despues de las columnas segun si aparecen arriba o abajo
     de donde estas empiezan.
 
-    Limite conocido: un bloque ancho que cae A MITAD de las columnas (por ejemplo una tabla a
+    Limite conocido: un bloque ancho que cae a mitad de las columnas (por ejemplo una tabla a
     mitad de pagina) se coloca despues de ambas, no en su lugar exacto.
     """
     ancho_pagina = pagina.rect.width
@@ -141,7 +141,7 @@ def _extraer_texto_pymupdf(ruta: Path) -> str:
 
 
 def convertir_pdf_a_md(nombre_pdf: str) -> dict:
-    """Convierte UN pdf de data/docs/pdf a data/docs/md. Devuelve un resumen (no el texto)."""
+    """Convierte un pdf de data/docs/pdf a data/docs/md. Devuelve un resumen (no el texto)."""
     # Comenzamos asegurandonos que sí existen las carpetas
     asegurar_carpetas()
     origen = _nombre_seguro(nombre_pdf, ruta_pdf, ".pdf")

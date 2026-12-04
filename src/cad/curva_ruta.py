@@ -1,6 +1,6 @@
 """
 Ruta del A* la cual actua como la curva central del ducto con radio de curvatura exacto, es decir >= R_min. Revision de
-colisiones contra los bloques del entorno. Es el puente entre ruteo_astar.py de mi compañero Fer y el archivo ducto.py encargado del CAD.
+colisiones contra los bloques del entorno. Es el puente entre ruteo_astar.py y ducto.py, que es el que hace el CAD.
 
 A* de 26 vecinos devuelve una ruta en zigzag
 Suavizarla con Chaikin no conoce R_min, debido a que el radio que sale depende del largo de los segmentos y del
@@ -13,7 +13,7 @@ Flujo:
     -> holguras / revision    distancia real de la curva a cada bloque, menos el radio del ducto
   generar_ducto(..., curva=...)  hace el CAD con esa curva
 
-En un vertice donde la ruta gira un angulo ϴ, un arco de radio R tangente a las dos rectas empieza a T = R*tan(theta/2) ANTES del vertice y
+En un vertice donde la ruta gira un angulo ϴ, un arco de radio R tangente a las dos rectas empieza a T = R*tan(theta/2) antes del vertice y
 termina T despues. Para que quepa, T no puede pasar de lo que mide el segmento (se reparte la
 mitad a cada vertice vecino). Si no cabe, el radio logrado es R' = T_disponible/tan(theta/2) < R y
 se reporta la esquina como no factible de esta forma el modulo es transparente y avisa del problema

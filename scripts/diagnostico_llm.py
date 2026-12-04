@@ -15,7 +15,7 @@ Lo que se sabe de rondas de prueba anteriores:
   +params      base + reglas de registrar/actualizar/consultar parametros
   +honestidad  +params + "valores vigentes" y "nunca digas que hiciste algo sin ejecutarlo"
   +entorno     +honestidad + reglas de entorno/ruta/ducto/infactible (= prompt "nuevo")
-  +entorno_sn  igual que +entorno pero SIN nota                -> ¿la nota importa con el prompt largo?
+  +entorno_sn  igual que +entorno pero sin nota                -> ¿la nota importa con el prompt largo?
   directo      +entorno, y consultar_entorno/calcular_ruta con return_direct (el modelo no re-redacta)
 
   Veredictos: ok (trae datos) | VACIA (suena bien pero sin datos) | INUTIL (disculpa/vacio)
@@ -70,7 +70,7 @@ def sin_nota() -> str:
 
 
 def herramientas_directas():
-    """Mismas herramientas, pero las de LECTURA con return_direct=True: su texto ES la respuesta."""
+    """Mismas herramientas, pero las de lectura con return_direct=True: su texto es la respuesta."""
     directas = {"consultar_entorno", "calcular_ruta"}
     return [t.model_copy(update={"return_direct": True}) if t.name in directas else t for t in ag.HERRAMIENTAS]
 

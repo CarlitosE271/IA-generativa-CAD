@@ -1,26 +1,26 @@
 """
 Ficha tecnica de un ducto a partir de su malla (STL): puertos, linea central, longitud, radios de curvatura y
-perfil de seccion. Sirve para medir un ducto de REFERENCIA (los que da Maikol) y, con las mismas funciones, el
+perfil de seccion. Sirve para medir un ducto de referencia y, con las mismas funciones, el
 ducto que genere la IA, de modo que se comparen con las mismas reglas.
 
 Solo numpy (como ingesta_malla.py): no necesita scipy ni trimesh.
 
-COMO FUNCIONA
+como funciona
   1. Se voxeliza la pared del ducto (voxeles que tocan la superficie) y se queda la pieza principal (los clips o
      piezas sueltas quedan fuera).
-  2. Se mide la distancia GEODESICA por la pared desde un extremo (como caminar sobre la superficie). Los dos
+  2. Se mide la distancia geodesica por la pared desde un extremo (como caminar sobre la superficie). Los dos
      voxeles mas lejanos entre si son los extremos del ducto.
   3. Se agrupan los voxeles por distancia geodesica y se promedian: eso da una linea central aproximada.
-  4. Se corta el ducto con planos PERPENDICULARES a esa linea y en cada corte se mide la seccion
+  4. Se corta el ducto con planos perpendiculares a esa linea y en cada corte se mide la seccion
      (ancho, alto, area, diametro hidraulico). Se repite 2 veces recentrando.
   5. Con la linea central suavizada se calcula la curvatura (radio minimo) y la longitud.
 
-LIMITES (decirlos con honestidad):
-  - Las dimensiones son EXTERIORES (la pared mide ~1.6 mm); la interior estimada resta 2 x espesor. Costillas, orejas
+Limites:
+  - Las dimensiones son exteriores (la pared mide ~1.6 mm); la interior estimada resta 2 x espesor. Costillas, orejas
     y clips inflan algunas secciones; por eso se usan percentiles y no el maximo.
-  - La precision es del orden del voxel (paso_mm, 3 mm por defecto): sirve para comparar ductos entre si, NO para
-    dimensionar. Se valido contra mediciones en CAD (ver tests y la conversacion con Maikol).
-  - Un ducto con ramas (mas de dos salidas) tiene mas de dos extremos: aqui se toman los dos MAS LEJANOS.
+  - La precision es del orden del voxel (paso_mm, 3 mm por defecto): sirve para comparar ductos entre si, no para
+    dimensionar. Se valido contra mediciones en CAD (ver tests).
+  - Un ducto con ramas (mas de dos salidas) tiene mas de dos extremos: aqui se toman los dos mas lejanos.
   - Un STL no trae unidades: se asume mm (como el resto del proyecto).
   - Una seccion con tabique central (dos canales) se mide por fuera: el tabique no se descuenta del area.
 """
@@ -345,7 +345,7 @@ def ficha_de_malla(tri: np.ndarray, paso_mm: float = 3.0, espesor_pared_mm: floa
         raise im.IngestaError("No se pudo trazar la linea central (muy pocos voxeles): revisa unidades o el paso.")
     centros = _suavizar(centros, 9)
 
-    # la linea central definitiva se traza CAMINANDO desde el centro del ducto hacia cada extremo, recentrando en
+    # la linea central definitiva se traza caminando desde el centro del ducto hacia cada extremo, recentrando en
     # cada corte perpendicular (radio_max chico: deja fuera orejas y clips que inflan la seccion)
     grosor = max(paso_mm * 2, 6.0)
 
@@ -460,7 +460,7 @@ def ficha_de_malla(tri: np.ndarray, paso_mm: float = 3.0, espesor_pared_mm: floa
                          "max": round(float(a_cuerpo.max()), 0)},
         "relacion_aspecto": {"mediana": round(float(np.nanmedian(aspectos)), 2), "max": round(float(np.nanmax(aspectos)), 2)},
         "cambio_max_de_area_por_50mm": round(float(max(cambio50)), 3) if cambio50 else None,
-        # el maximo lo domina UN corte malo (orejas, brida); el percentil 95 es el numero para comparar ductos
+        # el maximo lo domina un corte malo (orejas, brida); el percentil 95 es el numero para comparar ductos
         "cambio_area_por_50mm_p95": round(float(np.percentile(cambio50, 95)), 3) if cambio50 else None,
         "radio_sobre_diam_hidraulico_min": round(float(min(r_sobre_dh)), 2) if r_sobre_dh else None,
         "puertos": {"extremo_1": puerto(0), "extremo_2": puerto(1)},

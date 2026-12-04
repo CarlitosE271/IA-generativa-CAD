@@ -1,14 +1,14 @@
 """
-Texto y datos que el AGENTE (LLM) y la INTERFAZ necesitan alrededor del entorno de bloques, la ruta y
-el ducto. Todo es logica pura (sin LangChain, sin CadQuery, sin Streamlit), por eso se puede probar.
+Texto y datos que el agente y la interfaz necesitan alrededor del entorno de bloques, la ruta y
+el ducto. 
 
 Por que existe un modulo aparte:
-  - El LLM lee TEXTO, no dicts: se le da un resumen corto y con los numeros ya calculados, para que no
-    tenga que "interpretar" un JSON enorme (y para que no invente cifras).
+  - El LLM lee texto, no dicts: se le da un resumen corto y con los numeros ya calculados, para que no
+    tenga que "interpretar" un JSON enorme y para que no invente cifras.
   - Los archivos que genera una herramienta (PNG de la ruta, STEP/STL del ducto) se avisan con una
     marca [IMAGEN_RUTA: ...] / [ARCHIVO_CAD: ...] dentro del resultado de la herramienta. La interfaz
     las recoge de los mensajes del hilo (como ya se hace con las fuentes de buscar_en_documentos), asi
-    cada pestana ve SUS archivos sin variables globales compartidas.
+    cada pestana ve sus archivos sin variables globales compartidas.
 """
 from __future__ import annotations
 
@@ -25,9 +25,7 @@ CAMPOS_PROPUESTA = (
 )
 
 
-# --------------------------------------------------------------------------
 # Argumentos <-> propuesta plana (para reutilizar el formulario aprobar/editar/rechazar)
-# --------------------------------------------------------------------------
 def punto_3d(valor, nombre: str) -> list[float]:
     """[x, y, z] -> lista de 3 floats; ValueError con mensaje claro si no sirve."""
     try:
@@ -48,6 +46,11 @@ def propuesta_de_ducto(inicio, fin, ancho_mm: float, alto_mm: float, espesor_mm:
     y, de paso, la deteccion de 'valores que no dijiste tu' revisa cada uno. Los campos de la seccion final
     solo aparecen si el ducto cambia de seccion (sin ellos la propuesta es la de siempre)."""
     i, f = punto_3d(inicio, "inicio"), punto_3d(fin, "fin")
+    # Un LLM pequeno suele llenar con 0 los parametros opcionales que no se le pidieron en vez de omitirlos. Una seccion
+    # final de exactamente 0 x 0 nunca es un dato valido: se toma como "sin seccion final" (un 0 suelto o un valor
+    # negativo si se rechaza abajo/en cad.ducto).
+    if ancho_fin_mm == 0 and alto_fin_mm == 0:
+        ancho_fin_mm = alto_fin_mm = None
     if (ancho_fin_mm is None) != (alto_fin_mm is None):
         raise ValueError("Para cambiar la seccion en el puerto final hay que dar ancho_fin_mm Y alto_fin_mm.")
     p = dict(zip(CAMPOS_PROPUESTA, [*i, *f, float(ancho_mm), float(alto_mm), float(espesor_mm)]))
@@ -72,9 +75,7 @@ def argumentos_de_propuesta(p: dict):
     )
 
 
-# --------------------------------------------------------------------------
 # Texto para el LLM
-# --------------------------------------------------------------------------
 def _n(v) -> str:
     """Numero corto: 12.0 -> '12', 12.345 -> '12.35'."""
     return f"{float(v):.2f}".rstrip("0").rstrip(".")
@@ -188,9 +189,7 @@ def _si_no(v) -> str:
     return {True: "si", False: "NO", None: "no verificado"}.get(v, str(v))
 
 
-# --------------------------------------------------------------------------
 # Archivos generados -> interfaz
-# --------------------------------------------------------------------------
 def archivos_de_mensajes(mensajes) -> list[dict]:
     """Recoge las marcas de archivo de los resultados de calcular_ruta/generar_ducto dentro de `mensajes`.
     [{"tipo": "imagen" | "cad", "ruta": str}], sin repetidos, en orden."""
@@ -210,9 +209,8 @@ def quitar_marcas(texto: str) -> str:
     return PATRON_MARCAS.sub("", texto)
 
 
-# --------------------------------------------------------------------------
-# Transparencia: que hizo el agente y que hacer si el modelo no logra redactar
-# --------------------------------------------------------------------------
+# Transparencia 
+# Que hizo el agente y que hacer si el modelo no logra redactar
 _PATRON_INUTIL = re.compile(
     r"(lo siento|disculpa|perd[oó]n)[^.]{0,60}no puedo (continuar|ayudar|responder|procesar|completar)", re.IGNORECASE
 )
@@ -221,14 +219,14 @@ _PATRON_INUTIL = re.compile(
 def respuesta_inutil(texto: str) -> bool:
     """True si la respuesta del LLM esta vacia o es solo una disculpa generica ('Lo siento, pero no puedo
     continuar...'). Un modelo local chico a veces se bloquea asi despues de ejecutar una herramienta
-    que SI funciono; en ese caso la interfaz muestra el resultado de la herramienta."""
+    que si funciono; en ese caso la interfaz muestra el resultado de la herramienta."""
     t = (texto or "").strip()
     return not t or (len(t) < 200 and bool(_PATRON_INUTIL.search(t)))
 
 
 def traza_herramientas(mensajes, max_caracteres: int = 1500) -> list[dict]:
     """Pasos del agente en `mensajes`: [{"tipo": "llamada", "herramienta", "argumentos"} |
-    {"tipo": "resultado", "herramienta", "texto"}]. Se muestra al humano (y al panel) para que vea que
+    {"tipo": "resultado", "herramienta", "texto"}]. Se le muestra a la persona para que vea que
     herramienta se llamo, con que argumentos y que devolvio, sin fiarse solo del texto del LLM."""
     pasos = []
     for m in mensajes:

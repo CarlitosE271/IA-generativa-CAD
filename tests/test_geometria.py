@@ -1,5 +1,5 @@
 """
-Pruebas de src/herramientas/geometria.py. NO usan CadQuery real: este entorno de trabajo no
+Pruebas de src/herramientas/geometria.py. No usan CadQuery real: este entorno de trabajo no
 tuvo acceso a PyPI para instalarlo, asi que se simula con objetos falsos que respetan la API
 documentada de CadQuery 2.x (BoundingBox, Solids, tessellate, importers.importStep,
 exporters.export). _resumen_de_shape esta separado de convertir_step_a_malla justo para que
@@ -26,7 +26,7 @@ def _preparar(tmp_path, monkeypatch):
     return step, malla
 
 
-# ---- seguridad: el LLM solo puede pedir NOMBRES de archivo (misma logica que documentos.py) ----
+# ---- seguridad: el LLM solo puede pedir nombres de archivo (misma logica que documentos.py) ----
 def test_rechaza_rutas_y_escapes(tmp_path, monkeypatch):
     step, _ = _preparar(tmp_path, monkeypatch)
     (step / "pieza.step").write_bytes(b"ISO-10303-21;")
@@ -151,7 +151,7 @@ def test_convertir_pendientes_no_se_detiene_si_un_step_falla(tmp_path, monkeypat
     (step / "bueno.step").write_bytes(b"ISO-10303-21;")
     bb = _BBFalso(0, 10, 0, 10, 0, 10)
 
-    # Un cadquery falso cuyo importStep revienta SOLO para "roto.step"
+    # Un cadquery falso cuyo importStep revienta solo para "roto.step"
     def importStep(ruta):
         if "roto" in str(ruta):
             raise RuntimeError("STEP invalido: fallo simulado")

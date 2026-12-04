@@ -1,9 +1,9 @@
 """
 Pruebas de las herramientas del entorno en agente.py (consultar_entorno, calcular_ruta, generar_ducto).
 
-LangChain/LangGraph/Ollama NO se usan de verdad: se instalan modulos falsos minimos en sys.modules para poder
+LangChain/LangGraph/Ollama no se usan de verdad: se instalan modulos falsos minimos en sys.modules para poder
 importar agente.py, y las herramientas quedan como funciones normales (el decorador @tool falso no hace nada).
-interrupt() tambien es falso: devuelve la decision que cada prueba quiera simular. Asi se prueba el PEGAMENTO
+interrupt() tambien es falso: devuelve la decision que cada prueba quiera simular. Asi se prueba el pegamento
 (que se pregunta al humano, con que numeros, que se le cuenta al LLM), no el LLM.
 
 Ejecutar desde la raiz del proyecto:  pytest tests -v
@@ -230,7 +230,7 @@ def test_las_herramientas_de_lectura_devuelven_directo_y_las_que_escriben_no(mon
     ag, _ = _importar_agente(monkeypatch)
     assert ag.consultar_entorno.opciones_tool == {"return_direct": True}
     assert ag.calcular_ruta.opciones_tool == {"return_direct": True}
-    # generar_ducto necesita que el modelo explique infactibilidad/propuestas y pregunte: NO es directa
+    # generar_ducto necesita que el modelo explique infactibilidad/propuestas y pregunte: no es directa
     assert ag.generar_ducto.opciones_tool == {}
 
 
@@ -317,7 +317,7 @@ def test_si_la_bitacora_falla_generar_ducto_genera_igual_y_avisa(monkeypatch, tm
     assert recibido["ancho"] == 40.0 and "ARCHIVO_CAD" in texto and "AVISO" in texto
 
 
-# ---- bitacora: la linea de RESULTADO se enlaza con la aprobacion --------------------------------------
+# ---- bitacora: la linea de resultado se enlaza con la aprobacion --------------------------------------
 def test_el_resultado_lleva_el_id_de_la_aprobacion_y_el_contexto_para_reproducirlo(monkeypatch, bitacora):
     ag, _, _ = _preparar_generar(monkeypatch, {"decision": "approve", "operador": "Carlos"})
     ag.generar_ducto([0, 0, 500], [2300, 0, 500], 40, 25, 2)

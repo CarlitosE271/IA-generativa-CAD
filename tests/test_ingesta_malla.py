@@ -169,7 +169,7 @@ def test_escena_basica_produce_bloques_en_el_formato_de_fer(tmp_path):
     bloques, informe = im.escena_a_bloques(carpeta)
     assert bloques and informe["n_cajas_total"] == len(bloques)
     for b in bloques:
-        ruteo_astar._normalizar_bloque(b)  # el validador de Fer los acepta tal cual
+        ruteo_astar._normalizar_bloque(b)  # el validador del ruteador los acepta tal cual
     assert {b["nombre"] for b in bloques} == {"Motor", "Bateria", "Tablero"}
     assert len({b["id"] for b in bloques}) == len(bloques)  # ids unicos
     assert all(b["valor"] == 0.0 for b in bloques if b["tipo"] == "neutro")  # neutro siempre 0, aunque el manifiesto diga 55
@@ -266,7 +266,7 @@ def test_tipo_con_acento_y_mayusculas_se_acepta(tmp_path):
     assert im.cargar_manifiesto(carpeta)["componentes"][0]["tipo"] == "termico"
 
 
-# ---- de punta a punta con el A* de Fer ----------------------------------------------------------------
+# ---- de punta a punta con el A* ----------------------------------------------------------------
 def test_guardar_entorno_y_que_el_astar_de_fer_lo_use(tmp_path, monkeypatch):
     carpeta = _escena(tmp_path, COMPONENTES, _mallas_basicas())
     bloques, _ = im.escena_a_bloques(carpeta)
@@ -274,7 +274,7 @@ def test_guardar_entorno_y_que_el_astar_de_fer_lo_use(tmp_path, monkeypatch):
     assert json.loads(destino.read_text(encoding="utf-8"))["version"] == 1
 
     monkeypatch.setattr(ruteo_astar, "RUTA_ENTORNO", str(destino))
-    assert len(ruteo_astar.listar_bloques()) == len(bloques)  # Fer los carga todos
+    assert len(ruteo_astar.listar_bloques()) == len(bloques)  # los carga todos
 
     res = ruteo_astar.calculo_ruta([300, 0, 500], [2400, 0, 500])
     assert res["estado"] == "ok" and len(res["ruta"]) >= 2

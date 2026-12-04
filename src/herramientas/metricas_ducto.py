@@ -1,16 +1,16 @@
 """
-Metricas para juzgar un ducto (el que genera la IA) y para compararlo con un ducto de REFERENCIA.
-Todo sale de la ficha tecnica (herramientas/ficha_ducto.py), que mide una MALLA: asi el ducto generado y el de
+Metricas para juzgar un ducto (el que genera la IA) y para compararlo con un ducto de referencia.
+Todo sale de la ficha tecnica (herramientas/ficha_ducto.py), que mide una malla: asi el ducto generado y el de
 referencia se miden con exactamente las mismas reglas, y se mide lo que se exporto (STEP/STL), no lo que se pidio.
 
 Dos preguntas distintas, que no hay que mezclar:
-  1. CUMPLIMIENTO  ->  cumplimiento(ficha, parametros): el ducto respeta lo que el humano aprobo (R_min, area de
+  1. Cumplimiento  ->  cumplimiento(ficha, parametros): el ducto respeta lo que el humano aprobo (R_min, area de
      paso, relacion de aspecto)? Es aprobado / no aprobado / dudoso, nunca "casi".
-  2. PARECIDO      ->  comparar(generada, referencia): se comporta como el ducto de referencia (largo, radios,
+  2. Parecido      ->  comparar(generada, referencia): se comporta como el ducto de referencia (largo, radios,
      seccion, cambio de area)? Son razones generada/referencia, no un puntaje: no existe una "nota" sin un criterio
      de GM que diga cuanta diferencia es aceptable.
 
-Incertidumbre (importante para el panel): la ficha mide con voxeles de ~3 mm. El radio de curvatura minimo depende del
+Incertidumbre: la ficha mide con voxeles de ~3 mm. El radio de curvatura minimo depende del
 suavizado (la ficha da un rango) y puede variar ~20 %; las dimensiones de seccion ~3 mm. Por eso cumplimiento() marca
 "dudoso" cuando el valor medido queda a menos de la incertidumbre del limite, en vez de aprobar o rechazar en falso.
 
@@ -55,7 +55,7 @@ def _tres_estados(medido, limite, minimo: bool, incertidumbre: float):
 
 
 def cumplimiento(ficha: dict, parametros: dict) -> dict:
-    """Compara lo MEDIDO en la malla con los parametros aprobados. Cada chequeo: valor medido, limite, resultado.
+    """Compara lo medido en la malla con los parametros aprobados. Cada chequeo: valor medido, limite, resultado.
     Falta un parametro -> 'no_verificado' (nunca se aprueba en silencio)."""
     r_min = parametros.get("r_min_mm")
     amin, amax = parametros.get("area_min_mm2"), parametros.get("area_max_mm2")

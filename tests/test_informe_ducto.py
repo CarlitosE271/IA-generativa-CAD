@@ -38,6 +38,19 @@ def test_propuesta_con_seccion_final_agrega_dos_campos_y_sin_ella_queda_igual():
         ic.propuesta_de_ducto([0, 0, 500], [2300, 0, 500], 40, 25, 2, ancho_fin_mm=80)  # falta el alto
 
 
+def test_una_seccion_final_de_cero_por_cero_es_el_llm_rellenando_y_se_toma_como_sin_seccion_final():
+    """Regresion (demo del 2026-11-09): llama3.1 mando ancho_fin_mm=0 y alto_fin_mm=0 sin que nadie los pidiera y el
+    ducto fallaba con 'Ancho y alto de las secciones deben ser positivos'."""
+    p = ic.propuesta_de_ducto([300, 0, 500], [2300, 0, 500], 50, 20, 2, 0, 0)
+    assert "ancho_fin_mm" not in p and ic.seccion_fin_de_propuesta(p) == (None, None)
+    assert p == ic.propuesta_de_ducto([300, 0, 500], [2300, 0, 500], 50, 20, 2)
+    # un cero suelto o un valor negativo no es 'omitido': sigue siendo un error
+    with pytest.raises(ValueError):
+        ic.propuesta_de_ducto([300, 0, 500], [2300, 0, 500], 50, 20, 2, 80, None)
+    p_malo = ic.propuesta_de_ducto([300, 0, 500], [2300, 0, 500], 50, 20, 2, -5, -5)
+    assert p_malo["ancho_fin_mm"] == -5.0          # no se esconde: cad.ducto lo rechazara
+
+
 @pytest.mark.parametrize("malo", [[1, 2], [1, 2, 3, 4], "abc", None, [1, "x", 3]])
 def test_punto_3d_rechaza_lo_que_no_son_tres_numeros(malo):
     with pytest.raises(ValueError):

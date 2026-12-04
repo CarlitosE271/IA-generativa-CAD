@@ -1,22 +1,22 @@
 """
 Bitacora de auditoria de aprobaciones (version corta).
 
-Cada vez que un HUMANO aprueba, edita o rechaza algo que propuso el agente (parametros de diseno o la
-generacion de un ducto) se agrega UNA linea JSON a data/auditoria/aprobaciones.jsonl (formato JSONL:
+Cada vez que un humano aprueba, edita o rechaza algo que propuso el agente (parametros de diseno o la
+generacion de un ducto) se agrega una linea JSON a data/auditoria/aprobaciones.jsonl (formato JSONL:
 un objeto JSON por linea, solo se agrega al final, nunca se reescribe).
 
 Cada linea responde: quien, cuando, que, que propuso la IA, que quedo finalmente, que corrigio el humano.
 
 Hay dos tipos de linea (campo "evento"):
   - "aprobacion": la decision del humano. Lleva un "id" unico.
-  - "resultado":  lo que paso DESPUES de aprobar un ducto (estado, nombre, archivos), con el mismo id en
+  - "resultado":  lo que paso despues de aprobar un ducto (estado, nombre, archivos), con el mismo id en
                   "aprobacion_id", mas el contexto para reproducirlo (parametros vigentes, modelo LLM, campo de costo).
 Asi se puede reconstruir "que ducto salio de esta aprobacion y con que resultado". Una aprobacion de ducto sin linea
 de resultado significa que el proceso se interrumpio (o fallo la propia bitacora) antes de terminar.
 Las lineas viejas (sin "evento" ni "id") siguen siendo validas: leer() no las rechaza.
 
-Limites (para decirlos con honestidad en la presentacion):
-  - Es "append-only" por convencion, NO a prueba de manipulacion: quien tenga acceso al archivo puede editarlo.
+Limites:
+  - Es "append-only" por convencion, no a prueba de manipulacion: quien tenga acceso al archivo puede editarlo.
     (Si hiciera falta, el siguiente paso seria encadenar hashes: cada linea guarda el hash de la anterior.)
   - "operador" es lo que se escribe en la barra lateral de la interfaz (o la variable de entorno GM_OPERADOR,
     o el usuario del sistema operativo). No hay autenticacion real.
@@ -82,7 +82,7 @@ def construir_evento(
     decision:   el dict que devolvio el humano: {"decision": ..., "valores": {...}, "motivo": ..., "operador": ...}.
     propuesta:  lo que propuso el agente.
     finales:    lo que quedo realmente (None si se rechazo).
-    anteriores: solo para "parametros": los valores aprobados ANTES de esta decision.
+    anteriores: solo para "parametros": los valores aprobados antes de esta decision.
     id_evento:  identificador de la aprobacion (si no se da, se crea uno). Para ductos lo genera el agente antes
                 de anotar, porque la linea de resultado necesita el mismo id.
     """

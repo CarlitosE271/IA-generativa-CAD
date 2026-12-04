@@ -34,8 +34,8 @@ from langgraph.types import Command, interrupt
 # Permite ejecutar `python src/LLM/agente.py` desde cualquier carpeta: agrega src/ al path
 # para poder importar el paquete hermano `herramientas` (funciones puras, sin LangChain).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-# visualizar_ruteo.py (de Fer) hace `import ruteo_astar` sin paquete: se agrega tambien herramientas/ al path
-# para que TODOS usen el MISMO modulo ruteo_astar (si hubiera dos copias, tendrian entornos distintos).
+# visualizar_ruteo.py hace `import ruteo_astar` sin paquete: se agrega tambien herramientas/ al path
+# para que todos usen el mismo modulo ruteo_astar (si hubiera dos copias, tendrian entornos distintos).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
 from herramientas import documentos  # noqa: E402
 from herramientas import geometria  # noqa: E402
@@ -43,10 +43,10 @@ from herramientas import auditoria  # noqa: E402  (bitacora JSONL de aprobacione
 from cad import curva_ruta, informe_ducto  # noqa: E402
 from cad import ducto as ducto_cad  # noqa: E402
 
-try:  # entorno de bloques y A* (Fer). Si faltan sus archivos, las demas herramientas siguen funcionando.
+try:  # entorno de bloques y A*. Si faltan esos archivos, las demas herramientas siguen funcionando.
     import ruteo_astar  # noqa: E402
     RAIZ_PROYECTO = Path(__file__).resolve().parents[2]
-    # El entorno vive en data/ del PROYECTO (no junto al archivo de Fer): lo comparten la interfaz de bloques y el agente
+    # El entorno vive en data/ del proyecto (no junto al archivo del ruteador): lo comparten la interfaz de bloques y el agente
     ruteo_astar.configurar_ruta_entorno(RAIZ_PROYECTO / "data" / "entorno" / "entorno.json")
 except ImportError:
     ruteo_astar = None
@@ -55,7 +55,7 @@ DEBUG = False  # True para imprimir el resultado crudo de cada invoke()
 
 
 # ----
-# MODELO
+# modelo
 # ----
 
 
@@ -69,7 +69,7 @@ modelo = ChatOllama( # Superior a OllamaLLM, pues permite manejar tool calling y
 
 
 # ----
-# PARAMETROS APROBADOS
+# parametros aprobados
 # ----
 
 
@@ -100,7 +100,7 @@ PARAMETROS: dict = _cargar_parametros()  # solo contiene los parametros validado
 
 
 # ----
-# HERRAMIENTAS
+# herramientas
 # ----
 
 
@@ -174,7 +174,7 @@ def _aprobar_y_guardar(propuesta: dict) -> str:
     )
 
     tipo = decision.get("decision") # Lee la clave "decision" del diccionario que armo pedir_decision
-    anteriores = dict(PARAMETROS)  # foto de lo aprobado ANTES de esta decision (para la bitacora)
+    anteriores = dict(PARAMETROS)  # foto de lo aprobado antes de esta decision (para la bitacora)
 
     # En caso de editar se sobreescriben los valores
     if tipo == "approve":
@@ -335,11 +335,11 @@ def procesar_geometria() -> str:
 
 
 # ---- Entorno de bloques, ruta y ducto ------------------------------------------------------------------
-# consultar_entorno y calcular_ruta SOLO LEEN. generar_ducto escribe archivos CAD, asi que pasa por la misma
+# consultar_entorno y calcular_ruta solo leen. generar_ducto escribe archivos CAD, asi que pasa por la misma
 # aprobacion humana (aprobar/editar/rechazar) que los parametros: los numeros que propone el LLM (puntos,
 # seccion, espesor) se revisan contra lo que el usuario escribio, para atrapar valores inventados.
 
-# return_direct=True en las dos de LECTURA: su texto (ya verificado, con los numeros calculados) es LA respuesta;
+# return_direct=True en las dos de lectura: su texto (ya verificado, con los numeros calculados) es la respuesta;
 # el modelo local no lo vuelve a redactar. Ronda 1-2 del diagnostico: llama3.1 a veces se bloquea ("Lo siento, no
 # puedo continuar") justo en ese segundo paso aunque la herramienta funciono, y asi ademas se ahorran 5-15 s.
 _FALTA_RUTEO = "El modulo del entorno (ruteo_astar.py) no esta instalado en src/herramientas."
@@ -394,7 +394,7 @@ def _aprobar_ducto(propuesta: dict):
         {
             "tipo": "aprobar_ducto",
             "propuesta": propuesta,
-            "actuales": {},  # nada que sobreescribir: asi TODOS los numeros se revisan contra lo que dijo el usuario
+            "actuales": {},  # nada que sobreescribir: asi todos los numeros se revisan contra lo que dijo el usuario
             "mensaje": "El agente propone generar un ducto con estos datos (todo en mm). Se creara un STEP/STL.",
         }
     )
@@ -494,7 +494,7 @@ HERRAMIENTAS = [
 
 
 # ----
-# MEMORIA
+# memoria
 # ----
 
 
@@ -545,7 +545,7 @@ agente = create_agent( # conecta todo lo que hemos creado
 
 
 # ----
-# INTERFAZ DE TERMINAL PARA EL USUARIO (HITL)
+# interfaz de terminal para el usuario (HITL)
 # ----
 
 # El guion bajo inicial es una convencion de Python indica que la funcion es de uso interno del modulo
@@ -701,7 +701,7 @@ def pedir_decision(
 
 
 # ----
-# BUCLE DE CONVERSACION
+# bucle de conversacion
 # ----
 
 

@@ -1,7 +1,7 @@
 """
 Pruebas de la ficha tecnica de ductos (src/herramientas/ficha_ducto.py).
 
-Se construyen ductos SINTETICOS de dimensiones conocidas (tubo rectangular hueco que gira 90 grados) y se comprueba
+Se construyen ductos sinteticos de dimensiones conocidas (tubo rectangular hueco que gira 90 grados) y se comprueba
 que el extractor recupera longitud, radio, secciones y puertos dentro de una tolerancia del orden del voxel.
 Ejecutar desde la raiz del proyecto:  pytest tests/test_ficha_ducto.py -v
 """
@@ -27,8 +27,8 @@ def _orientar(tri, deseada):
 
 def tubo_rectangular(ancho=lambda u: 100.0, alto=lambda u: 50.0, recto1=300.0, radio=150.0, recto2=300.0,
                      pared=PARED, paso=4.0, por_lado=10):
-    """Malla CERRADA de un tubo rectangular hueco: recto en +X, arco de 90 grados hacia +Z, recto en +Z.
-    ancho(u), alto(u): dimensiones EXTERIORES segun la posicion u en [0, 1] a lo largo del eje."""
+    """Malla cerrada de un tubo rectangular hueco: recto en +X, arco de 90 grados hacia +Z, recto en +Z.
+    ancho(u), alto(u): dimensiones exteriores segun la posicion u en [0, 1] a lo largo del eje."""
     L = recto1 + math.pi / 2 * radio + recto2
     s = np.arange(0.0, L + 1e-9, paso)
     if s[-1] < L:
@@ -158,7 +158,7 @@ def test_una_transicion_de_ancho_plano_a_angosto_alto_se_ve_en_el_perfil():
 
 
 def test_la_ficha_sigue_el_perfil_de_area_nominal_de_una_transicion_suave():
-    """Cruza la ficha (que mide una MALLA) con la ley de transicion de cad/ducto.py: si el ducto generado cambia de
+    """Cruza la ficha (que mide una malla) con la ley de transicion de cad/ducto.py: si el ducto generado cambia de
     seccion como dice perfil_de_seccion, la ficha debe recuperar ese mismo perfil de area."""
     from cad import ducto as d
 

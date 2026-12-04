@@ -6,20 +6,20 @@ Piezas (todas numpy puro salvo el modelo, que se le pasa ya construido):
   caracteristicas       puntos (N,3) -> los 7 features crudos (mm) del plan: x, y, z, dist_thermal, dist_EMC,
                         accesibilidad, zona
   normalizar            features crudos -> entrada de la red (todo en ~[0, 1])
-  costo_maestro         el "maestro" SINTETICO: de los features crudos a un costo en [0, 1]
+  costo_maestro         el "maestro" sintetico: de los features crudos a un costo en [0, 1]
   generar_dataset       puntos aleatorios + features + etiqueta del maestro
-  entrenar              fit + metricas en puntos NUEVOS (MAE, R2)
-  CampoCostoNN          llamable por LOTES: lista de puntos -> lista de costos (lo que usa el A*)
+  entrenar              fit + metricas en puntos nuevos (MAE, R2)
+  CampoCostoNN          llamable por lotes: lista de puntos -> lista de costos (lo que usa el A*)
   obtener_campo         entrena una vez por escena y lo guarda (cache por hash de los bloques)
 
-Honestidad intelectual (esto es lo que hay que decir ante el panel):
-  - SIN datos de GM no hay etiquetas reales. El maestro (costo_maestro) es una formula que ESCRIBIMOS, con
-    pesos arbitrarios. Entrenar la red sobre ella demuestra que la TUBERIA funciona (features -> red -> campo
-    -> A* -> ruta), NO que el costo sea "correcto" fisicamente.
+Limites de esta red:
+  - Sin datos de GM no hay etiquetas reales. El maestro (costo_maestro) es una formula que escribimos, con
+    pesos arbitrarios. Entrenar la red sobre ella demuestra que la tuberia funciona (features -> red -> campo
+    -> A* -> ruta), no que el costo sea "correcto" fisicamente.
   - El valor de C_NN llega cuando las etiquetas sean otras: perdida de presion de un CFD, ruido medido, o
-    puntaje de un ingeniero. Cambiar de maestro = cambiar UNA funcion (costo_maestro) o pasar otras etiquetas a
+    puntaje de un ingeniero. Cambiar de maestro = cambiar una funcion (costo_maestro) o pasar otras etiquetas a
     entrenar(); el resto no se toca.
-  - Se evalua por LOTES (un solo forward para toda la malla del A*), no punto por punto: Keras tarda ~1 ms por
+  - Se evalua por lotes (un solo forward para toda la malla del A*), no punto por punto: Keras tarda ~1 ms por
     llamada suelta, y el A* puede tocar cientos de miles de celdas.
 """
 from __future__ import annotations
@@ -34,7 +34,7 @@ from costos.motor_costos import FEATURES
 
 D_REF = 500.0  # mm: mas alla de esta distancia a un bloque, la distancia ya no cambia el costo
 
-# Pesos del maestro SINTETICO (suman 1.0). Son un supuesto, no una norma: ver "Honestidad intelectual".
+# Pesos del maestro sintetico (suman 1.0). Son un supuesto, no una norma: ver "Limites de esta red".
 PESOS_MAESTRO = {
     "termico": 0.35,       # cercania a una fuente de calor
     "emc": 0.20,           # cercania a algo electrico (interferencia)
@@ -184,7 +184,7 @@ def metricas(y_real: np.ndarray, y_pred: np.ndarray) -> dict:
 
 def entrenar(modelo, escena: dict, n_train: int = 20000, n_test: int = 5000, epocas: int = 40,
              seed: int = 0) -> dict:
-    """Entrena y evalua en puntos NUEVOS (otra semilla): el R2 de entrenamiento no dice nada de generalizacion."""
+    """Entrena y evalua en puntos nuevos (otra semilla): el R2 de entrenamiento no dice nada de generalizacion."""
     X, y, _ = generar_dataset(escena, n_train, seed)
     modelo.fit(X, y, epochs=epocas, batch_size=256, validation_split=0.1, shuffle=True, verbose=0)
     Xt, yt, _ = generar_dataset(escena, n_test, seed + 1)
@@ -192,7 +192,7 @@ def entrenar(modelo, escena: dict, n_train: int = 20000, n_test: int = 5000, epo
 
 
 class CampoCostoNN:
-    """Lo que recibe el A*: llamable con una LISTA de puntos [x, y, z] (mm) y devuelve una lista de costos
+    """Lo que recibe el A*: llamable con una lista de puntos [x, y, z] (mm) y devuelve una lista de costos
     en [0, 1], uno por punto, con un solo forward de la red."""
 
     def __init__(self, modelo, escena: dict, lote: int = 50000):
@@ -229,7 +229,7 @@ def hash_de_bloques(bloques) -> str:
 
 def obtener_campo(bloques, carpeta, epocas: int = 40, n_train: int = 20000, forzar: bool = False,
                   distancia_seguridad=None):
-    """(campo, info). Si ya hay una red entrenada para ESTOS bloques en `carpeta`, la carga; si no, entrena una
+    """(campo, info). Si ya hay una red entrenada para estos bloques en `carpeta`, la carga; si no, entrena una
     (Keras, import perezoso) y la guarda. info = {"origen": "cargado"|"entrenado", "metricas": {...}|None}."""
     carpeta = Path(carpeta)
     carpeta.mkdir(parents=True, exist_ok=True)

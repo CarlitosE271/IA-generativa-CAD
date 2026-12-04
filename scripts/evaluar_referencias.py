@@ -87,7 +87,7 @@ def _exigir_curva_valida(curva, params, nombre):
 
 
 def _curva_sin_entorno(esc, params):
-    """(curva, rectos_mm) del ducto SIN obstaculos y sin CadQuery, por el MISMO camino que ducto_desde_entorno:
+    """(curva, rectos_mm) del ducto sin obstaculos y sin CadQuery, por el mismo camino que ducto_desde_entorno:
     tramos rectos -> ruta (recta del A* sin bloques, o la ruta dada) -> codos con arcos de r_min x 1.05."""
     from cad import curva_ruta
 
@@ -127,7 +127,7 @@ def _generar_con_cad(ley: str):
         ruteo = curva_ruta._importar_ruteo()
         anterior = getattr(ruteo, "RUTA_ENTORNO", None)
         with tempfile.TemporaryDirectory() as tmp:
-            ruteo.configurar_ruta_entorno(str(Path(tmp) / "entorno.json"))  # entorno VACIO
+            ruteo.configurar_ruta_entorno(str(Path(tmp) / "entorno.json"))  # entorno vacio
             try:
                 dim = _dimensiones(esc)
                 rep = curva_ruta.ducto_desde_entorno(
@@ -160,7 +160,7 @@ def _generar_sin_cad(ley: str, carpeta: Path):
 
 
 def _figura_comparacion(ref: dict, gen: dict, destino: Path, titulo: str, nota: str = "") -> None:
-    """Referencia (gris/azul) contra el ducto generado (rojo): lineas centrales y perfiles de seccion, para el panel."""
+    """Referencia (gris/azul) contra el ducto generado (rojo): lineas centrales y perfiles de seccion."""
     import matplotlib
 
     matplotlib.use("Agg")

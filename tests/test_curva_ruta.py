@@ -142,7 +142,7 @@ def test_revisar_entorno_detecta_zona_de_seguridad():
 
 
 def test_varias_cajas_con_el_mismo_nombre_usan_la_holgura_minima_no_la_ultima():
-    # un componente aproximado con 3 cajas (ver ingesta_malla): la curva pasa muy cerca de la PRIMERA
+    # un componente aproximado con 3 cajas (ver ingesta_malla): la curva pasa muy cerca de la primera
     bloques = [_bloque("Motor", [0, 0, 0], [10, 10, 10], "termico", 50),
                _bloque("Motor", [100, 0, 0], [10, 10, 10], "termico", 50),
                _bloque("Motor", [200, 0, 0], [10, 10, 10], "termico", 50)]
@@ -178,7 +178,7 @@ def test_construir_curva_marca_infactible_si_el_pasillo_no_deja_curvar():
 
 
 # ---- ducto_desde_entorno (pegamento) ------------------------------------------------------------
-# Escena real (salida del A* de Fer): dos muros desfasados que obligan a una "S". R_min ~100 cabe; 600 no.
+# Escena real (salida del A*): dos muros desfasados que obligan a una "S". R_min ~100 cabe; 600 no.
 MUROS = [_bloque("P1", [500, 150, 0], [100, 600, 3000]), _bloque("P2", [1000, -150, 0], [100, 600, 3000])]
 RUTA_S = [[0, 0, 0], [180, 0, 0], [405, -225, 0], [585, -225, 0], [900, 90, 0], [900, 180, 0], [945, 225, 0],
           [1080, 225, 0], [1170, 135, 0], [1215, 135, 0], [1260, 90, 0], [1305, 90, 0], [1350, 45, 0],
@@ -243,7 +243,7 @@ def test_ducto_desde_entorno_con_seccion_final_usa_la_mayor_para_esquivar_y_la_p
     cr.ducto_desde_entorno([0, 0, 0], [300, 100, 0], 40.0, 30.0, 2.0, parametros={"r_min_mm": 45.0},
                            ancho_fin_mm=100.0, alto_fin_mm=60.0, ley_transicion="lineal")
 
-    assert ruteo.llamadas[0]["radio_ducto_mm"] == pytest.approx(math.hypot(100, 60) / 2)  # la seccion MAYOR
+    assert ruteo.llamadas[0]["radio_ducto_mm"] == pytest.approx(math.hypot(100, 60) / 2)  # la seccion mayor
     assert capturado["ancho_fin_mm"] == 100.0 and capturado["alto_fin_mm"] == 60.0 and capturado["ley_transicion"] == "lineal"
     with pytest.raises(ValueError):
         cr.ducto_desde_entorno([0, 0, 0], [300, 100, 0], 40.0, 30.0, 2.0, ancho_fin_mm=100.0)
@@ -293,7 +293,7 @@ def test_infactible_anuncia_propone_y_NO_genera_cad(monkeypatch):
     ids = [p["id"] for p in rep["propuestas"]]
     assert ids == ["bajar_r_min", "mover_entorno", "generar_igual"]
     bajar = rep["propuestas"][0]
-    assert bajar["requiere_aprobacion"] is True            # bajar R_min NO lo decide la maquina
+    assert bajar["requiere_aprobacion"] is True            # bajar R_min no lo decide la maquina
     assert bajar["parametros"]["r_min_mm"] == rep["radio_maximo_factible_mm"] < 600
     assert rep["diagnostico"]["esquinas_no_factibles"]
 
@@ -322,7 +322,7 @@ def test_ducto_desde_entorno_pasa_campo_costo_solo_si_se_da_uno(monkeypatch):
     vistos = []
     original = ruteo.calculo_ruta
 
-    def calculo(inicio, fin, costo_ruta=None, **kw):       # un A* VIEJO no aceptaria campo_costo: con None no se manda
+    def calculo(inicio, fin, costo_ruta=None, **kw):       # un A* viejo no aceptaria campo_costo: con None no se manda
         vistos.append(kw)
         return original(inicio, fin, costo_ruta)
 
@@ -343,7 +343,7 @@ def test_tramos_de_puertos_llevan_cada_extremo_hacia_adentro_por_la_normal():
                               "fin": {"normal": [0, 2, 0], "tramo_mm": 80.0, "seccion_constante_mm": 50.0}})
     assert np.allclose(t["inicio_astar"], [100.0, 0.0, 0.0])          # la normal apunta hacia afuera: el ducto entra al reves
     assert np.allclose(t["fin_astar"], [500.0, 120.0, 0.0])           # normal no unitaria: se normaliza
-    assert t["rectos_mm"] == (100.0, 50.0)                            # mm de SECCION constante, no de tramo recto
+    assert t["rectos_mm"] == (100.0, 50.0)                            # mm de seccion constante, no de tramo recto
     sin = cr.tramos_de_puertos([0, 0, 0], [500, 0, 0], None)
     assert sin["inicio_astar"] == [0.0, 0.0, 0.0] and sin["rectos_mm"] == (0.0, 0.0)
     solo_uno = cr.tramos_de_puertos([0, 0, 0], [500, 0, 0], {"fin": {"normal": [1, 0, 0], "tramo_mm": 60.0}})
@@ -427,7 +427,7 @@ def test_ducto_desde_entorno_con_ruta_dada_no_corre_el_astar_y_usa_esa_ruta(monk
     curva = capturado["curva"]
     assert np.allclose(curva[0], [0, 0, 0]) and np.allclose(curva[-1], [400, 150, 0])
     assert d.radios_de_curvatura(curva).min() >= 45.0
-    # la curva SIGUE el rodeo de la ruta dada (sin bloques, la simplificacion normal la volveria una recta)
+    # la curva sigue el rodeo de la ruta dada (sin bloques, la simplificacion normal la volveria una recta)
     recta = np.array([400.0, 150.0, 0.0]) / np.linalg.norm([400.0, 150.0, 0.0])
     desvio = np.linalg.norm(curva - np.outer(curva @ recta, recta), axis=1)
     assert desvio.max() > 40.0
