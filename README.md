@@ -133,7 +133,9 @@ Most tests are pure numerics (no CadQuery, no LLM) so they run anywhere; CadQuer
 
 ## Video demo
 
-[Watch the demo on YouTube](https://youtu.be/GSrkQpZD_Mc): narrated in Spanish, with English subtitles. All documents and scenes shown are synthetic.
+[Watch the demo on YouTube](https://youtu.be/GSrkQpZD_Mc): narrated in Spanish, with English subtitles. 
+
+The sample document shown in the retrieval step is *ANSI/ASHRAE Addendum q to Standard 62.1-2007* (© ASHRAE, publicly available at ashrae.org). It is not included in this repository and is used only to demonstrate document retrieval. The design parameters and the 3D scene shown are synthetic.
 
 ## Privacy and data
 
