@@ -6,6 +6,14 @@ A research prototype that turns a few design inputs (start and end ports, cross-
 
 > **Status:** research prototype, not production software. Design limits shipped in the code are placeholders until real, citable values are agreed with the domain experts (see [Limitations](#limitations)).
 
+## Live demo
+
+**Try it online: https://hvac-duct-demo.streamlit.app**
+
+A lightweight version of the pipeline, with no language model: choose a synthetic scene, set the ports, the cross-section and the minimum bend radius, and get a routed duct in 3D with its checks and an STL download. The online version has no CadQuery, so it builds a preview mesh and offers STL only; STEP export needs a local install. It runs on a free plan, so it may take a moment to wake up after a period without visits. The scenes are synthetic: nothing in the demo comes from a real vehicle or customer.
+
+To run it locally: `streamlit run demo/app.py` (it only needs `streamlit`, `numpy` and `plotly`, see `demo/requirements.txt`).
+
 ## What it does
 
 ```
@@ -40,8 +48,9 @@ src/
   LLM/            the agent (tools, human-in-the-loop interrupts)
   interfaz/       Streamlit app
   costos/         learned cost field (TensorFlow)
+demo/             lightweight public demo (Streamlit, no language model)
 scripts/          command-line tools (example scene, measurement, evaluation, end-to-end test)
-tests/            pytest suite (285 tests)
+tests/            pytest suite (309 tests)
 ```
 
 Folder and variable names are in Spanish (the project started in Spanish); code comments are too.
@@ -120,6 +129,11 @@ Most tests are pure numerics (no CadQuery, no LLM) so they run anywhere; CadQuer
 - The learned cost field is trained on labels produced by a formula we wrote, so it demonstrates the pipeline, not physics.
 - The local 8B model sometimes fails to call tools correctly. That is why the design does not rely on it: human approval sits in front of every action and the geometry comes from a deterministic generator.
 - Routing with obstacles has only been exercised on synthetic scenes.
+
+
+## Video demo
+
+[Watch the demo on YouTube](https://youtu.be/GSrkQpZD_Mc): narrated in Spanish, with English subtitles. All documents and scenes shown are synthetic.
 
 ## Privacy and data
 
